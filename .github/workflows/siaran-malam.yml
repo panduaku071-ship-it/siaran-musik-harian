@@ -1,0 +1,32 @@
+name: Siaran Musik Malam
+
+on:
+  workflow_dispatch:
+    inputs:
+      jenis:
+        description: "Jenis siaran malam ini"
+        required: true
+        type: choice
+        options:
+          - koplo
+          - slowrock
+
+jobs:
+  siaran:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pasang ffmpeg
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y ffmpeg
+
+      - name: Putar siaran
+        env:
+          JENIS: ${{ inputs.jenis }}
+          BASIS_URL: https://github.com/${{ github.repository }}/releases/download/media
+          KUNCI_STREAM: ${{ secrets.KUNCI_STREAM }}
+          DURASI_MENIT: "330"
+        run: bash scripts/putar.sh
